@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Follow-up window",
+    "description": "Select text in an assistant reply and choose “Ask” to explain it in a small floating window without adding messages to the original conversation. Click an explained phrase to reopen its history. Sends the selected text and its source reply to the configured model provider and stores the thread locally."
+  }
+}
