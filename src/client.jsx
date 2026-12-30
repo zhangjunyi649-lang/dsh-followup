@@ -30,7 +30,7 @@ const ZH = {
   openFailed: '没能打开追问：{message}',
   serviceUnavailable: '追问服务暂时不可用（{message}），正在重试…',
   settingsTitle: '回答用哪个模型',
-  settingsNote: '默认 DeepSeek-V4.1-Flash · Low。改完后，新追问和本窗下一轮都使用这个模型。',
+  settingsNote: '默认 DeepSeek-V4.1-Flash · Low。保存后，所有之后的问题都使用这个模型（包括其他追问窗）。',
   provider: '提供方',
   model: '模型',
   reasoning: '推理强度',
@@ -73,7 +73,7 @@ const EN = {
   openFailed: 'Could not open follow-up: {message}',
   serviceUnavailable: 'The follow-up service is unavailable ({message}); retrying…',
   settingsTitle: 'Model for explanations',
-  settingsNote: 'Defaults to DeepSeek-V4.1-Flash · Low. This model is used for new follow-ups and the next turn in this window.',
+  settingsNote: 'Defaults to DeepSeek-V4.1-Flash · Low. After saving, every later question uses this model, including in other follow-up windows.',
   provider: 'Provider',
   model: 'Model',
   reasoning: 'Reasoning effort',
@@ -206,7 +206,8 @@ html.${HOVER_CLASS} * {
   border-radius: 6px;
   background: transparent;
   color: var(--dsw-alias-label-secondary);
-  padding: 3px 5px;
+  min-height: 24px;
+  padding: 4px 6px;
   font: inherit;
   font-size: 11px;
   line-height: 1.35;
@@ -328,8 +329,8 @@ html.${HOVER_CLASS} * {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   cursor: nwse-resize;
   color: var(--dsw-alias-label-secondary);
   z-index: 1;
@@ -361,11 +362,11 @@ html.${HOVER_CLASS} * {
 }
 .dsh-followup-ask-pill:hover { background: var(--dsw-alias-bg-layer-2); }
 .dsh-followup-ask-pill:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-.dsh-followup-settings { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 10px 8px; font-size: 11px; }
-.dsh-followup-settings h3 { margin: 0 0 3px; font-size: 12px; }
-.dsh-followup-settings p { margin: 0 0 7px; color: var(--dsw-alias-label-secondary); line-height: 1.45; }
-.dsh-followup-field { display: block; margin: 0 0 6px; color: var(--dsw-alias-label-secondary); }
-.dsh-followup-field > span { display: block; margin: 0 0 2px; }
+.dsh-followup-settings { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 6px; font-size: 11px; }
+.dsh-followup-settings h3 { margin: 0 0 2px; font-size: 12px; }
+.dsh-followup-settings p { margin: 0 0 5px; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.35; }
+.dsh-followup-field { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 4px; margin: 0 0 4px; color: var(--dsw-alias-label-secondary); }
+.dsh-followup-field > span { margin: 0; }
 .dsh-followup-field select {
   width: 100%;
   box-sizing: border-box;
@@ -379,6 +380,8 @@ html.${HOVER_CLASS} * {
 }
 .dsh-followup-field select:focus { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 0; }
 .dsh-followup-settings-actions { display: flex; align-items: center; gap: 5px; margin-top: 7px; }
+.dsh-followup-settings-actions .dsh-followup-button { min-height: 24px; }
+.dsh-followup-window:focus { outline: none; }
 .dsh-followup-button {
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 6px;
@@ -464,10 +467,14 @@ function newPlacement(index) {
   const vh = window.innerHeight
   const width = Math.min(DEFAULT_WIDTH, Math.max(MIN_WIDTH, vw - 24))
   const height = Math.min(DEFAULT_HEIGHT, Math.max(MIN_HEIGHT, vh - 24))
-  const step = (index % 7) * 20
+  const gap = 12
+  const columns = Math.max(1, Math.floor((vw - 16 + gap) / (width + gap)))
+  const column = index % columns
+  const row = Math.floor(index / columns)
+  const maxY = Math.max(66, vh - height - 12)
   return {
-    x: Math.max(8, vw - width - 24 - step),
-    y: clamp(92 + step, 66, vh - height - 12),
+    x: Math.max(8, vw - width - 24 - column * (width + gap)),
+    y: clamp(92 + row * (height + gap), 66, maxY),
     width,
     height,
   }
@@ -982,6 +989,9 @@ function ThreadWindow({ thread, rect, zIndex, state, t }) {
   }, [thread.id, settingsOpen])
 
   const rootRef = React.useRef(null)
+  React.useEffect(() => {
+    rootRef.current?.focus({ preventScroll: true })
+  }, [])
   const startDrag = (event) => {
     if (event.button !== 0) return
     if (event.target instanceof Element && event.target.closest('button, a, input, textarea, select')) return
@@ -1097,7 +1107,14 @@ function ThreadWindow({ thread, rect, zIndex, state, t }) {
       'aria-label': `${t('windowLabel')}: ${title}`,
       style: { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px`, zIndex },
       'data-dsh-followup-window': thread.id,
+      tabIndex: -1,
       onPointerDown: () => bringToFront(thread.id),
+      onKeyDown: event => {
+        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
+        event.stopPropagation()
+        if (settingsOpen) setSettingsOpen(false)
+        else closeThread(thread.id)
+      },
     },
     React.createElement('div', { className: 'dsh-followup-frame' },
       React.createElement('header', {

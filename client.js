@@ -50,7 +50,7 @@ var __dshFollowupClientFactory = (() => {
     openFailed: "\u6CA1\u80FD\u6253\u5F00\u8FFD\u95EE\uFF1A{message}",
     serviceUnavailable: "\u8FFD\u95EE\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF08{message}\uFF09\uFF0C\u6B63\u5728\u91CD\u8BD5\u2026",
     settingsTitle: "\u56DE\u7B54\u7528\u54EA\u4E2A\u6A21\u578B",
-    settingsNote: "\u9ED8\u8BA4 DeepSeek-V4.1-Flash \xB7 Low\u3002\u6539\u5B8C\u540E\uFF0C\u65B0\u8FFD\u95EE\u548C\u672C\u7A97\u4E0B\u4E00\u8F6E\u90FD\u4F7F\u7528\u8FD9\u4E2A\u6A21\u578B\u3002",
+    settingsNote: "\u9ED8\u8BA4 DeepSeek-V4.1-Flash \xB7 Low\u3002\u4FDD\u5B58\u540E\uFF0C\u6240\u6709\u4E4B\u540E\u7684\u95EE\u9898\u90FD\u4F7F\u7528\u8FD9\u4E2A\u6A21\u578B\uFF08\u5305\u62EC\u5176\u4ED6\u8FFD\u95EE\u7A97\uFF09\u3002",
     provider: "\u63D0\u4F9B\u65B9",
     model: "\u6A21\u578B",
     reasoning: "\u63A8\u7406\u5F3A\u5EA6",
@@ -92,7 +92,7 @@ var __dshFollowupClientFactory = (() => {
     openFailed: "Could not open follow-up: {message}",
     serviceUnavailable: "The follow-up service is unavailable ({message}); retrying\u2026",
     settingsTitle: "Model for explanations",
-    settingsNote: "Defaults to DeepSeek-V4.1-Flash \xB7 Low. This model is used for new follow-ups and the next turn in this window.",
+    settingsNote: "Defaults to DeepSeek-V4.1-Flash \xB7 Low. After saving, every later question uses this model, including in other follow-up windows.",
     provider: "Provider",
     model: "Model",
     reasoning: "Reasoning effort",
@@ -224,7 +224,8 @@ html.${HOVER_CLASS} * {
   border-radius: 6px;
   background: transparent;
   color: var(--dsw-alias-label-secondary);
-  padding: 3px 5px;
+  min-height: 24px;
+  padding: 4px 6px;
   font: inherit;
   font-size: 11px;
   line-height: 1.35;
@@ -346,8 +347,8 @@ html.${HOVER_CLASS} * {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   cursor: nwse-resize;
   color: var(--dsw-alias-label-secondary);
   z-index: 1;
@@ -379,11 +380,11 @@ html.${HOVER_CLASS} * {
 }
 .dsh-followup-ask-pill:hover { background: var(--dsw-alias-bg-layer-2); }
 .dsh-followup-ask-pill:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-.dsh-followup-settings { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 10px 8px; font-size: 11px; }
-.dsh-followup-settings h3 { margin: 0 0 3px; font-size: 12px; }
-.dsh-followup-settings p { margin: 0 0 7px; color: var(--dsw-alias-label-secondary); line-height: 1.45; }
-.dsh-followup-field { display: block; margin: 0 0 6px; color: var(--dsw-alias-label-secondary); }
-.dsh-followup-field > span { display: block; margin: 0 0 2px; }
+.dsh-followup-settings { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 6px; font-size: 11px; }
+.dsh-followup-settings h3 { margin: 0 0 2px; font-size: 12px; }
+.dsh-followup-settings p { margin: 0 0 5px; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.35; }
+.dsh-followup-field { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 4px; margin: 0 0 4px; color: var(--dsw-alias-label-secondary); }
+.dsh-followup-field > span { margin: 0; }
 .dsh-followup-field select {
   width: 100%;
   box-sizing: border-box;
@@ -397,6 +398,8 @@ html.${HOVER_CLASS} * {
 }
 .dsh-followup-field select:focus { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 0; }
 .dsh-followup-settings-actions { display: flex; align-items: center; gap: 5px; margin-top: 7px; }
+.dsh-followup-settings-actions .dsh-followup-button { min-height: 24px; }
+.dsh-followup-window:focus { outline: none; }
 .dsh-followup-button {
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 6px;
@@ -478,10 +481,14 @@ html.${HOVER_CLASS} * {
     const vh = window.innerHeight;
     const width = Math.min(DEFAULT_WIDTH, Math.max(MIN_WIDTH, vw - 24));
     const height = Math.min(DEFAULT_HEIGHT, Math.max(MIN_HEIGHT, vh - 24));
-    const step = index % 7 * 20;
+    const gap = 12;
+    const columns = Math.max(1, Math.floor((vw - 16 + gap) / (width + gap)));
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const maxY = Math.max(66, vh - height - 12);
     return {
-      x: Math.max(8, vw - width - 24 - step),
-      y: clamp(92 + step, 66, vh - height - 12),
+      x: Math.max(8, vw - width - 24 - column * (width + gap)),
+      y: clamp(92 + row * (height + gap), 66, maxY),
       width,
       height
     };
@@ -980,6 +987,9 @@ html.${HOVER_CLASS} * {
       };
     }, [thread.id, settingsOpen]);
     const rootRef = React.useRef(null);
+    React.useEffect(() => {
+      rootRef.current?.focus({ preventScroll: true });
+    }, []);
     const startDrag = (event) => {
       if (event.button !== 0) return;
       if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select")) return;
@@ -1097,7 +1107,14 @@ html.${HOVER_CLASS} * {
           "aria-label": `${t("windowLabel")}: ${title}`,
           style: { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px`, zIndex },
           "data-dsh-followup-window": thread.id,
-          onPointerDown: () => bringToFront(thread.id)
+          tabIndex: -1,
+          onPointerDown: () => bringToFront(thread.id),
+          onKeyDown: (event) => {
+            if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+            event.stopPropagation();
+            if (settingsOpen) setSettingsOpen(false);
+            else closeThread(thread.id);
+          }
         },
         React.createElement(
           "div",
