@@ -10,7 +10,7 @@ it to reopen that exact window with its chat history.
 
 ## Install
 
-Requires DeepSeek Harness `^0.3.0-rc.5` (Desktop or Web).
+Requires DeepSeek Harness `^0.4.0-rc.2` (Desktop or Web).
 
 In DSH, open **Plugins → Add plugin**, enter:
 
@@ -64,7 +64,7 @@ text in that reply. The existing **引用文本 / Quote** selection bar now also
 - The clickable highlight uses the browser CSS Custom Highlight API (available
   in the Chromium/Electron versions used by DSH Desktop and current Chrome/Edge).
 - This plugin uses the DSH plugin slots and services available at
-  `0.3.0-rc.5`. A future DSH upgrade may require an adjustment.
+  `0.4.0-rc.2`. A future DSH upgrade may require an adjustment.
 
 ## Development
 

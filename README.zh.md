@@ -9,7 +9,7 @@
 
 ## 安装
 
-需要 DeepSeek Harness `^0.3.0-rc.5`（Desktop 或 Web）。
+需要 DeepSeek Harness `^0.4.0-rc.2`（Desktop 或 Web）。
 
 在 DSH 打开 **插件 → Add plugin**，填：
 
@@ -49,7 +49,7 @@ https://github.com/zhangjunyi649-lang/dsh-followup
   会话列表里。
 - 可点击高亮使用浏览器的 CSS Custom Highlight API（DSH Desktop 的
   Electron/Chromium 和当前 Chrome/Edge 支持）。
-- 插件基于 `0.3.0-rc.5` 的 DSH 插件接口；未来 DSH 升级后可能需要适配。
+- 插件基于 `0.4.0-rc.2` 的 DSH 插件接口；未来 DSH 升级后可能需要适配。
 
 ## 开发
 
